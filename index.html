@@ -1,71 +1,91 @@
 <!DOCTYPE html>
-    `).join("")}
-  `;
-}
-
-function selectAnswer(index) {
-  const options = document.querySelectorAll('.option');
-
-  options.forEach((el, i) => {
-    if (i === index) {
-      el.classList.add('selected');
-    } else {
-      el.classList.remove('selected');
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>연애 스타일 퀴즈</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f5f7fb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
     }
-  });
 
-  setTimeout(() => {
-    const type = questions[current].a[index].type;
-    scores[type]++;
-
-    current++;
-    if (current < questions.length) {
-      renderQuestion();
-    } else {
-      showResult();
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      width: 440px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
     }
-  }, 300);
-}
 
-function showResult() {
-  const quiz = document.getElementById("quiz");
+    h2 { margin-bottom: 20px; }
 
-  const resultType = Object.keys(scores).reduce((a, b) =>
-    scores[a] > scores[b] ? a : b
-  );
+    .option {
+      background: #eee;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
 
-  let resultText = "";
-  let matchText = "";
+    .option:hover { transform: scale(1.03); }
 
-  if (resultType === "stable") {
-    resultText = "💙 안정형: 신뢰와 편안함을 중요하게 생각하는 스타일";
-    matchText = "🔥 열정형과 잘 맞아요!";
-  } else if (resultType === "passion") {
-    resultText = "❤️ 열정형: 감정과 설렘을 중시하는 스타일";
-    matchText = "💙 안정형과 잘 맞아요!";
-  } else {
-    resultText = "💚 자유형: 독립적이고 여유로운 연애 스타일";
-    matchText = "💚 자유형 또는 안정형과 잘 맞아요!";
-  }
+    .selected {
+      background: #6c8cff;
+      color: white;
+      transform: scale(1.07);
+    }
 
-  quiz.innerHTML = `
-    <div class="result">
-      <h2>결과</h2>
-      <p>${resultText}</p>
-      <p>${matchText}</p>
-      <button onclick="restart()">다시 하기</button>
-    </div>
-  `;
-}
+    .result { text-align: center; }
 
-function restart() {
-  current = 0;
-  scores = { stable: 0, passion: 0, independent: 0 };
-  renderQuestion();
-}
+    .bar {
+      height: 8px;
+      background: #eee;
+      border-radius: 10px;
+      margin: 6px 0 14px;
+      overflow: hidden;
+    }
 
-renderQuestion();
-</script>
+    .fill {
+      height: 100%;
+      background: #6c8cff;
+    }
 
-</body>
+    button {
+      margin-top: 20px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 10px;
+      background: #6c8cff;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div id="quiz"></div>
+</div>
+
+<script>
+const questions = [
+  { q: "연애에서 가장 중요한 것은?",
+    a: [
+      { text: "신뢰", type: "stable" },
+      { text: "설렘", type: "passion" },
+      { text: "자유", type: "independent" },
+      { text: "배려", type: "stable" },
+      { text: "재미", type: "passion" }
+    ]},
+  { q: "연락 스타일은?",
+    a: [
+      { text: "자주 한다", type: "stable" },
+      { text: "기분 따라", type: "passion" },
+      { text: "필요할 때만", type: "independent" },
+      { text: "정해진 시간", type: "stable" },
 </html>
