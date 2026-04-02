@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+    `).join("")}
+  `;
+}
+
+function selectAnswer(index) {
+  const options = document.querySelectorAll('.option');
+
+  options.forEach((el, i) => {
+    if (i === index) {
+      el.classList.add('selected');
+    } else {
+      el.classList.remove('selected');
+    }
+  });
+
+  setTimeout(() => {
+    const type = questions[current].a[index].type;
+    scores[type]++;
+
+    current++;
+    if (current < questions.length) {
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }, 300);
+}
+
+function showResult() {
+  const quiz = document.getElementById("quiz");
+
+  const resultType = Object.keys(scores).reduce((a, b) =>
+    scores[a] > scores[b] ? a : b
+  );
+
+  let resultText = "";
+  let matchText = "";
+
+  if (resultType === "stable") {
+    resultText = "💙 안정형: 신뢰와 편안함을 중요하게 생각하는 스타일";
+    matchText = "🔥 열정형과 잘 맞아요!";
+  } else if (resultType === "passion") {
+    resultText = "❤️ 열정형: 감정과 설렘을 중시하는 스타일";
+    matchText = "💙 안정형과 잘 맞아요!";
+  } else {
+    resultText = "💚 자유형: 독립적이고 여유로운 연애 스타일";
+    matchText = "💚 자유형 또는 안정형과 잘 맞아요!";
+  }
+
+  quiz.innerHTML = `
+    <div class="result">
+      <h2>결과</h2>
+      <p>${resultText}</p>
+      <p>${matchText}</p>
+      <button onclick="restart()">다시 하기</button>
+    </div>
+  `;
+}
+
+function restart() {
+  current = 0;
+  scores = { stable: 0, passion: 0, independent: 0 };
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
+
+</body>
+</html>
