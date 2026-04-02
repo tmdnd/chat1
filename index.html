@@ -88,4 +88,137 @@ const questions = [
       { text: "기분 따라", type: "passion" },
       { text: "필요할 때만", type: "independent" },
       { text: "정해진 시간", type: "stable" },
+      { text: "보고 싶을 때만", type: "passion" }
+    ]},
+  { q: "데이트 스타일은?",
+    a: [
+      { text: "계획형", type: "stable" },
+      { text: "즉흥형", type: "passion" },
+      { text: "각자 시간 존중", type: "independent" },
+      { text: "맛집 탐방", type: "passion" },
+      { text: "집 데이트", type: "stable" }
+    ]},
+  { q: "갈등이 생기면?",
+    a: [
+      { text: "대화로 해결", type: "stable" },
+      { text: "감정적으로 표현", type: "passion" },
+      { text: "시간을 둔다", type: "independent" },
+      { text: "상대에 맞춘다", type: "stable" },
+      { text: "거리 둔다", type: "independent" }
+    ]},
+  { q: "이상적인 연애는?",
+    a: [
+      { text: "편안함", type: "stable" },
+      { text: "강렬함", type: "passion" },
+      { text: "서로 존중", type: "independent" },
+      { text: "항상 함께", type: "stable" },
+      { text: "자유로운 만남", type: "independent" }
+    ]}
+];
+
+let current = 0;
+let scores = { stable: 0, passion: 0, independent: 0 };
+
+function renderQuestion() {
+  const quiz = document.getElementById("quiz");
+  const q = questions[current];
+
+  quiz.innerHTML = `
+    <h2>${q.q}</h2>
+    ${q.a.map((opt, i) => `
+      <div class="option" onclick="selectAnswer(${i})">${opt.text}</div>
+    `).join("")}
+  `;
+}
+
+function selectAnswer(index) {
+  const options = document.querySelectorAll('.option');
+  options.forEach((el, i) => {
+    el.classList.toggle('selected', i === index);
+  });
+
+  setTimeout(() => {
+    const type = questions[current].a[index].type;
+    scores[type]++;
+
+    current++;
+    if (current < questions.length) renderQuestion();
+    else showResult();
+  }, 300);
+}
+
+function showResult() {
+  const quiz = document.getElementById("quiz");
+
+  const total = scores.stable + scores.passion + scores.independent;
+  const pStable = Math.round((scores.stable/total)*100);
+  const pPassion = Math.round((scores.passion/total)*100);
+  const pInd = Math.round((scores.independent/total)*100);
+
+  let type = "";
+  let desc = "";
+  let match = "";
+
+  // 세분화 (혼합형 포함)
+  if (pStable >= 60) {
+    type = "💙 안정 집중형";
+    desc = "신뢰·책임·편안함을 최우선으로 생각";
+    match = "🔥 열정형";
+  } else if (pPassion >= 60) {
+    type = "❤️ 열정 몰입형";
+    desc = "감정과 설렘, 몰입도를 중요시";
+    match = "💙 안정형";
+  } else if (pInd >= 60) {
+    type = "💚 자유 독립형";
+    desc = "거리감과 개인 시간을 중요시";
+    match = "💚 자유형 / 💙 안정형";
+  } else if (pStable > pPassion && pPassion > pInd) {
+    type = "💜 안정+열정 균형형";
+    desc = "편안함과 설렘을 모두 추구";
+    match = "💚 자유형";
+  } else if (pPassion > pStable && pStable > pInd) {
+    type = "💗 열정+안정 조화형";
+    desc = "감정도 중요하지만 안정도 놓치지 않음";
+    match = "💚 자유형";
+  } else if (pInd > pStable && pStable > pPassion) {
+    type = "💛 자유+안정 현실형";
+    desc = "독립적이지만 관계 유지도 중요";
+    match = "❤️ 열정형";
+  } else {
+    type = "🌈 완전 균형형";
+    desc = "상황에 따라 유연하게 변하는 스타일";
+    match = "누구와도 잘 맞음";
+  }
+
+  quiz.innerHTML = `
+    <div class="result">
+      <h2>${type}</h2>
+      <p>${desc}</p>
+
+      <p>안정 ${pStable}%</p>
+      <div class="bar"><div class="fill" style="width:${pStable}%"></div></div>
+
+      <p>열정 ${pPassion}%</p>
+      <div class="bar"><div class="fill" style="width:${pPassion}%"></div></div>
+
+      <p>자유 ${pInd}%</p>
+      <div class="bar"><div class="fill" style="width:${pInd}%"></div></div>
+
+      <p>💡 궁합: ${match}</p>
+
+      <button onclick="restart()">다시 하기</button>
+    </div>
+  `;
+}
+
+function restart() {
+  current = 0;
+  scores = { stable: 0, passion: 0, independent: 0 };
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
+
+</body>
 </html>
